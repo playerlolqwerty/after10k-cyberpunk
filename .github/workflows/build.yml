@@ -25,11 +25,24 @@ jobs:
         with:
           gradle-version: '8.8'
 
+      - name: Extract project
+        run: |
+          unzip -q After10K_Cyberpunk_City_Expansion_source.zip -d source
+          PROJECT_DIR=$(dirname "$(find source \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)")
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Gradle project not found!"
+            exit 1
+          fi
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
       - name: Build with Gradle
-        run: gradle build
+        run: |
+          cd "$PROJECT_DIR"
+          gradle build
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
           name: After10K-Forge-1.20.1
-          path: build/libs/*.jar
+          path: source/**/build/libs/*.jar
+          if-no-files-found: error
